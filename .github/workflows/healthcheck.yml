@@ -1,0 +1,21 @@
+name: healthcheck
+on:
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check sites
+        run: |
+          fail=0
+          for url in https://pngtoolbox.com https://fitmypic.com https://laicai.us.ci https://useai.us.ci https://bondfortune.infinityfreeapp.com https://ijmu.pythonanywhere.com; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$url")
+            echo "$url $code"
+            case "$code" in
+              2*|3*) ;;
+              *) fail=1 ;;
+            esac
+          done
+          exit $fail
